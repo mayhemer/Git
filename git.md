@@ -6,6 +6,11 @@ git config --global alias.subinitshallow 'submodule update --init --recursive --
 git config --global --unset alias.xyz
 ```
 
+## Current commit
+```bash
+git rev-parse HEAD
+```
+
 ## Stash magic
 ```bash
 git stash list
@@ -33,8 +38,22 @@ git switch {branch-name}
 
 ## Resolving submodule cursor merge conflict
 ```bash
-git reset HEAD path/to/submodule
+git reset HEAD path/to/submodule # !!! Needs staging again!
 # this will NOT checkout HEAD, it will keep the subby where it is, just resolves the conflict
+```
+
+## Fixup an ascendant, missing e.g. submodule cursor change
+```bash
+# There's a low-risk, mostly-automatic way to do "amend commit X and rebase its descendants on top of it" — git commit --fixup + rebase -i --autosquash. It's safe here specifically because we confirmed no commit between <commit-to-fix> and HEAD touches the-submodule, so there's no second conflict waiting for you on replay.
+
+# 1. Turn your currently-staged the-submodule bump into a fixup commit for <commit-to-fix>
+git commit --fixup=<commit-to-fix>
+
+# 2. Autosquash: Git reorders the fixup right after its target and folds it in,
+#    then replays everything after that automatically.
+git rebase -i --autosquash <commit-to-fix>^
+#   (an editor opens pre-populated with the fixup already moved into place —
+#    just save/close, no manual edits needed)
 ```
 
 ## Add a submodule from Repo/Branch
